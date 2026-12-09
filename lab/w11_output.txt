@@ -1,0 +1,40 @@
+=== Jacobian check: hand-derived vs finite difference ===
+At V = (1.0, 1.0) V, h = 1e-06 V
+Hand-derived J [A/V]:
+[[ 0.003  -0.0005]
+ [-0.0005  0.0011]]
+Finite-difference J [A/V]:
+[[ 0.003  -0.0005]
+ [-0.0005  0.0011]]
+Largest difference: 1.50e-09 A/V
+
+=== Newton-Raphson iteration table ===
+Start V1 = V2 = 1.0 V, stop when max|dV| < 1e-09 V, max 50 iterations
+ it           V1 [V]           V2 [V]   max|f| [A]  max|dV| [V]
+  0     1.0000000000     1.0000000000    8.500e-03            -
+  1     4.0327868852     2.1967213115    2.774e-02    3.033e+00
+  2     2.9514682507     1.6834549218    6.441e-03    1.081e+00
+  3     2.5007982393     1.4355388889    8.534e-04    4.507e-01
+  4     2.4197317627     1.3781998058    2.439e-05    8.107e-02
+  5     2.4172404265     1.3757360048    2.252e-08    2.491e-03
+  6     2.4172380476     1.3757322104    2.052e-14    3.794e-06
+  7     2.4172380476     1.3757322104    5.421e-19    7.996e-12
+Converged in 7 iterations
+Result: V1 = 2.417238 V, V2 = 1.375732 V
+KCL residuals: f1 = -5.42e-19 A, f2 = 1.08e-19 A
+
+=== Independent check: bisection on the reduced equation ===
+Bisection on V2 in [0, 10] V, 44 halvings
+V1 = 2.417238 V, V2 = 1.375732 V
+Difference from Newton: dV1 = 3.10e-13 V, dV2 = 9.46e-14 V
+
+=== Power balance ===
+Source current: 7.582762 mA
+Source power: 75.827620 mW
+Dissipated: R1 57.498279 mW, R2 0.542367 mW, NL1 17.070557 mW, NL2 0.716417 mW
+Total dissipated: 75.827620 mW
+Difference: 1.39e-17 W
+
+Figure saved: w11_convergence.png
+
+Python 3.14.7, NumPy 2.5.3, Matplotlib 3.11.2
