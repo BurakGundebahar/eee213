@@ -19,13 +19,13 @@
 <a href="presentation.html"><b>03</b>Presentation</a>
 <a href="code.html"><b>04</b>Code</a>
   </nav>
-  <div class="tb-rev">Rev. W09 · 2026–27 Fall</div>
+  <div class="tb-rev">Rev. W11 · 2026–27 Fall</div>
 </header>
 <section class="hero">
   <div class="meta"><span>Sheet 01</span><span>Problem 7</span><span>Weeks 6–7 methods</span></div>
   <h1 class="page">Non-linear<br>resistor network</h1>
   <p class="lead">Two coupled node voltages, cubic resistors, one 2×2 Jacobian. Solved with multivariable Newton–Raphson and checked by a second, independent method.</p>
-  <span class="chip">Solution due Week 11</span>
+  <span class="chip">Solved · Week 11</span>
   <div class="sec" aria-hidden="true">01</div>
 </section>
 <div class="marquee" aria-hidden="true"><div class="track"><span>Scientific programming</span><span>◆</span><span>Machine learning</span><span>◆</span><span>Decision tree</span><span>◆</span><span>Newton–Raphson</span><span>◆</span><span>Jacobian</span><span>◆</span><span>Power-plant data</span><span>◆</span><span>MAE in MW</span><span>◆</span><span>EEE213</span><span>◆</span><span>Scientific programming</span><span>◆</span><span>Machine learning</span><span>◆</span><span>Decision tree</span><span>◆</span><span>Newton–Raphson</span><span>◆</span><span>Jacobian</span><span>◆</span><span>Power-plant data</span><span>◆</span><span>MAE in MW</span><span>◆</span><span>EEE213</span><span>◆</span></div></div>
@@ -114,7 +114,60 @@ Stop:          |ΔV| &lt; 1e-9 V</code></pre>
       <li>KCL residuals |f1|, |f2| must be close to zero.</li>
       <li>Power balance: source power equals total power dissipated in R1, R2 and both non-linear elements.</li>
     </ul>
-    <p class="muted">Iteration table and results will be published here in Week 11.</p>
+  </div>
+</section>
+<section class="section inverse">
+  <div class="section-head"><span class="label">§ 1.5 Results</span><h2>Iteration table</h2></div>
+  <div class="body">
+
+    <p class="muted">As printed by <code>python lab/w11.py</code> (full log: <a href="https://github.com/BurakGundebahar/eee213/blob/main/lab/w11_output.txt">lab/w11_output.txt</a>). Start V1 = V2 = 1 V; stop when max|ΔV| &lt; 1e-9 V; at most 50 iterations.</p>
+    <div class="spec-wrap"><table class="spec">
+      <thead><tr><th class="r">It</th><th class="r">V1 [V]</th><th class="r">V2 [V]</th><th class="r">max|f| [A]</th><th class="r">max|ΔV| [V]</th></tr></thead>
+      <tbody>
+        <tr><td class="r">0</td><td class="r">1.0000000000</td><td class="r">1.0000000000</td><td class="r">8.500e-03</td><td class="r">—</td></tr>
+        <tr><td class="r">1</td><td class="r">4.0327868852</td><td class="r">2.1967213115</td><td class="r">2.774e-02</td><td class="r">3.033e+00</td></tr>
+        <tr><td class="r">2</td><td class="r">2.9514682507</td><td class="r">1.6834549218</td><td class="r">6.441e-03</td><td class="r">1.081e+00</td></tr>
+        <tr><td class="r">3</td><td class="r">2.5007982393</td><td class="r">1.4355388889</td><td class="r">8.534e-04</td><td class="r">4.507e-01</td></tr>
+        <tr><td class="r">4</td><td class="r">2.4197317627</td><td class="r">1.3781998058</td><td class="r">2.439e-05</td><td class="r">8.107e-02</td></tr>
+        <tr><td class="r">5</td><td class="r">2.4172404265</td><td class="r">1.3757360048</td><td class="r">2.252e-08</td><td class="r">2.491e-03</td></tr>
+        <tr><td class="r">6</td><td class="r">2.4172380476</td><td class="r">1.3757322104</td><td class="r">2.052e-14</td><td class="r">3.794e-06</td></tr>
+        <tr class="win"><td class="r">7</td><td class="r">2.4172380476</td><td class="r">1.3757322104</td><td class="r">5.421e-19</td><td class="r">7.996e-12</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="figures" style="margin-top:28px">
+      <div class="figure hl"><div class="v">2.417238<small>V</small></div><div class="k">V1 · node 1</div></div>
+      <div class="figure"><div class="v">1.375732<small>V</small></div><div class="k">V2 · node 2</div></div>
+      <div class="figure"><div class="v">7</div><div class="k">Newton iterations (count)</div></div>
+    </div>
+
+    <div class="plate" style="margin-top:28px"><img src="w11_convergence.png" alt="Semilog plot of the largest KCL residual and the Newton step against iteration number, both falling to below 1e-9 by iteration 7" width="900" height="600"><div class="cap">Fig. 2 · Newton convergence for problem 7 from V1 = V2 = 1 V: largest KCL residual max|f| (A) and step max|ΔV| (V) against iteration (count), log vertical axis. Both fall slowly for four iterations, then quadratically; the step drops below the 10⁻⁹ V tolerance at iteration 7.</div></div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-head"><span class="label">§ 1.6 Checks</span><h2>Verification results</h2></div>
+  <div class="body">
+
+    <div class="spec-wrap"><table class="spec">
+      <thead><tr><th>Check</th><th>Result</th><th class="r">Agreement</th></tr></thead>
+      <tbody>
+        <tr><td>Jacobian vs forward difference, h = 1e-6 V, at V1 = V2 = 1 V</td><td>Entries of order 1e-3 A/V</td><td class="r">1.50e-09 A/V</td></tr>
+        <tr><td>Bisection on reduced equation, V2 in 0–10 V (44 halvings)</td><td>V1 = 2.417238 V, V2 = 1.375732 V</td><td class="r">|ΔV1| 3.1e-13 V<br>|ΔV2| 9.5e-14 V</td></tr>
+        <tr><td>KCL residuals at the solution</td><td>f1 = −5.42e-19 A, f2 = 1.08e-19 A</td><td class="r">≈ 0 A</td></tr>
+        <tr><td>Power balance</td><td>Source 75.827620 mW; dissipated R1 57.498279, R2 0.542367, NL1 17.070557, NL2 0.716417 mW</td><td class="r">1.4e-17 W</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+<section class="section inverse">
+  <div class="section-head"><span class="label">§ 1.7 Meaning</span><h2>Interpretation</h2></div>
+  <div class="body">
+
+    <ul class="ticks">
+      <li>The cubic element at node 1 clamps V1 at 2.42 V, far below the 10 V source: it draws 7.06 mA of the 7.58 mA source current, and only 0.52 mA reaches node 2 (V2 = 1.38 V).</li>
+      <li>R1 dissipates 57.5 mW, about 76 % of the 75.8 mW delivered, so the network acts as a varistor voltage limiter.</li>
+      <li>Limitation: the elements are assumed exactly cubic and temperature-independent. A real varistor heats as it dissipates (17.1 mW at node 1 here), so real node voltages would differ; the result holds only for the ideal characteristic.</li>
+    </ul>
   </div>
 </section>
 </main>
