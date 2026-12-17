@@ -1,2 +1,4 @@
 ﻿form_answers_draft.md
 __pycache__/
+data/raw/
+results/__pycache__/

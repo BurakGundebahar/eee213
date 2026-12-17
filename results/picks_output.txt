@@ -1,0 +1,29 @@
+=== Burak's Picks: players who recommend my favourite also recommend ===
+Similarity: n_both / sqrt(n_fav * n_app), positive reviews only; suggestions need >= 500 recommending players; add-ons, soundtracks and titles that start with the same two words as a favourite left out
+
+The Witcher 3: Wild Hunt (2015): 96 % positive on Steam, 193139 recommending players in the dataset
+  -> The Witcher 2: Assassins of Kings Enhanced Edition (2012): similarity 0.081; 6968 shared players = 3.6 % of this favourite's players; 90 % positive on Steam
+  -> Cyberpunk 2077 (2020): similarity 0.077; 13957 shared players = 7.2 % of this favourite's players; 80 % positive on Steam
+  -> Red Dead Redemption 2 (2019): similarity 0.064; 10574 shared players = 5.5 % of this favourite's players; 90 % positive on Steam
+
+ARK: Survival Evolved (2017): 83 % positive on Steam, 127100 recommending players in the dataset
+  -> ATLAS (2018): similarity 0.042; 1322 shared players = 1.0 % of this favourite's players; 46 % positive on Steam
+  -> The Forest (2018): similarity 0.042; 5506 shared players = 4.3 % of this favourite's players; 95 % positive on Steam
+  -> Rust (2018): similarity 0.036; 6040 shared players = 4.8 % of this favourite's players; 87 % positive on Steam
+
+Stardew Valley (2016): 98 % positive on Steam, 62453 recommending players in the dataset
+  -> Terraria (2011): similarity 0.041; 3604 shared players = 5.8 % of this favourite's players; 97 % positive on Steam
+  -> Don't Starve Together (2016): similarity 0.035; 2637 shared players = 4.2 % of this favourite's players; 95 % positive on Steam
+  -> Starbound (2016): similarity 0.033; 1391 shared players = 2.2 % of this favourite's players; 91 % positive on Steam
+
+The Binding of Isaac: Rebirth (2014): 97 % positive on Steam, 111313 recommending players in the dataset
+  -> Enter the Gungeon (2016): similarity 0.054; 3636 shared players = 3.3 % of this favourite's players; 95 % positive on Steam
+  -> The Legend of Bum-Bo (2019): similarity 0.045; 749 shared players = 0.7 % of this favourite's players; 81 % positive on Steam
+  -> Hollow Knight (2017): similarity 0.043; 3925 shared players = 3.5 % of this favourite's players; 97 % positive on Steam
+
+Devil May Cry 3 Special Edition (2007): 59 % positive on Steam, 1133 recommending players in the dataset
+  -> DmC: Devil May Cry (2013): similarity 0.047; 180 shared players = 15.9 % of this favourite's players; 93 % positive on Steam
+  -> Bayonetta (2017): similarity 0.024; 90 shared players = 7.9 % of this favourite's players; 92 % positive on Steam
+  -> Resident Evil Revelations (2013): similarity 0.022; 51 shared players = 4.5 % of this favourite's players; 86 % positive on Steam
+
+In the top 10 of two or more favourites: Bloons TD 6 (3), Among Us (2)

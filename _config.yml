@@ -1,0 +1,24 @@
+title: "EEE213 Project · Burak Gündebahar"
+description: "EEE213 Scientific Programming term project: a non-linear resistor network solved with Newton-Raphson, and a model of how well Steam games are received."
+markdown: kramdown
+kramdown:
+  input: GFM
+  math_engine: mathjax
+  hard_wrap: false
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+exclude:
+  - README.md
+  - requirements.txt
+  - code/
+  - data/
+  - results/
+  - lab/
+  - form_answers_draft.md

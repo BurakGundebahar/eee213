@@ -1,0 +1,104 @@
+=== Data card ===
+Raw rows (games): 50872, columns in games.csv: 13
+Missing values in games.csv: 0
+Duplicate app_id: 0
+Games without any tag: 1244
+Release dates: 1997-06-30 to 2023-10-24
+User reviews per game: min 10, median 49, max 7494460 (count)
+
+=== EDA ===
+positive_ratio spread by number of reviews (sd in pp):
+  reviews [0.0, 50.0): n = 25676, mean 75.7 %, sd 20.3 pp
+  reviews [50.0, 100.0): n = 6921, mean 75.9 %, sd 17.0 pp
+  reviews [100.0, 500.0): n = 10324, mean 77.3 %, sd 16.0 pp
+  reviews [500.0, 5000.0): n = 6044, mean 81.2 %, sd 13.8 pp
+  reviews [5000.0, inf): n = 1907, mean 85.3 %, sd 11.7 pp
+Decision: drop 90 soundtrack rows (music add-ons, not games) with >= 100 reviews
+Decision: drop 920 games with an empty tag list (metadata missing in the source; median 10558 reviews, i.e. mostly popular games, 917 of them also with price 0 $)
+Decision: keep games with >= 100 reviews -> 17265 rows (33.9 % of raw rows)
+Decision: price 0 $ without the 'Free to Play' tag treated as missing: 1013 rows; filled with the training median inside the pipeline, plus a missing-indicator feature
+Decision: drop column 'rating' (a label computed from the target, would leak)
+Decision: drop 'price_final' and 'discount' (sale price on the scrape day); use 'price_original' [$]
+Target on kept rows: mean 79.15 %, median 83 %, sd 15.15 pp, min 6 %, max 100 %
+Price on kept rows (missing excluded): median 9.99 $, max 269.99 $
+Split: random 80 / 20, seed 42: training rows 13812, test rows 3453
+Tag features: the 20 most frequent tags in the training rows: Singleplayer, Indie, Action, Adventure, Casual, Simulation, Strategy, RPG, 2D, Multiplayer, Atmospheric, Story Rich, Puzzle, Great Soundtrack, Free to Play, Anime, First-Person, Funny, Exploration, Fantasy
+Correlation r of each feature with positive_ratio (kept rows), strongest 8:
+  tag_2D: +0.217
+  n_tags: +0.214
+  log10_reviews: +0.180
+  tag_Singleplayer: +0.170
+  tag_Story Rich: +0.157
+  tag_Puzzle: +0.153
+  tag_Great Soundtrack: +0.152
+  tag_Funny: +0.130
+Features: 28 (price_usd, release_year, log10_reviews, n_tags, win, mac, linux, steam_deck + 20 tags)
+
+=== Cross-validation on the training rows: 5 folds, shuffle seed 0, metric MAE [pp] ===
+Dummy (training mean): CV MAE 11.83 ± 0.08 pp
+Linear regression: fixed settings; CV MAE 10.49 ± 0.11 pp
+Decision tree: best max_depth=20, min_samples_leaf=50; CV MAE 10.62 ± 0.13 pp
+  searched max_depth in [2, 4, 6, 8, 10, 15, 20, 30]; best 20 (inside range)
+  searched min_samples_leaf in [10, 20, 50, 100, 200]; best 50 (inside range)
+k-NN: best n_neighbors=20; CV MAE 10.47 ± 0.10 pp
+  searched n_neighbors in [5, 10, 20, 40, 80, 160, 320]; best 20 (inside range)
+
+Chosen model (lowest CV MAE, test set not used): k-NN
+Next best: Linear regression, 0.021 pp higher CV MAE; one fold sd of the chosen model is 0.10 pp, so the two are NOT clearly different
+
+=== Results table: same split, same folds, MAE [pp]; test set evaluated once ===
+Model                    Hyperparameters                        CV MAE (mean ± sd)  Test MAE
+Dummy (training mean)    -                                            11.83 ± 0.08     11.71
+Linear regression        fixed settings                               10.49 ± 0.11     10.41
+Decision tree            max_depth=20, min_samples_leaf=50            10.62 ± 0.13     10.49
+k-NN                     n_neighbors=20                               10.47 ± 0.10     10.40
+Chosen model test MAE 10.40 pp vs dummy 11.71 pp (11.1 % lower)
+
+=== Learning curve (chosen model, CV on training rows) ===
+  rows  train MAE [pp]  validation MAE [pp]
+  1104           10.48                10.99
+  2525           10.29                10.73
+  3946           10.07                10.63
+  5366           10.02                10.59
+  6787           10.01                10.55
+  8207           10.02                10.53
+  9628           10.00                10.52
+ 11049            9.95                10.47
+Gap at full size: 0.52 pp; validation MAE change over the last doubling of rows: -0.12 pp
+
+=== Residual analysis (chosen model, test rows; residual = true - predicted, pp) ===
+Mean residual +0.31 pp, sd 13.61 pp
+By true positive_ratio band:
+  true [0, 50) %: n = 191, mean residual -34.05 pp, MAE 34.05 pp
+  true [50, 70) %: n = 555, mean residual -13.42 pp, MAE 13.66 pp
+  true [70, 80) %: n = 699, mean residual -2.15 pp, MAE 5.78 pp
+  true [80, 90) %: n = 1056, mean residual +5.54 pp, MAE 6.73 pp
+  true [90, 101) %: n = 952, mean residual +11.21 pp, MAE 11.22 pp
+By number of reviews:
+  reviews [100.0, 500.0): n = 2016, mean residual -0.85 pp, MAE 11.43 pp
+  reviews [500.0, 5000.0): n = 1161, mean residual +1.59 pp, MAE 9.17 pp
+  reviews [5000.0, inf): n = 276, mean residual +3.39 pp, MAE 8.03 pp
+
+=== Permutation importance (chosen model, test rows, 10 repeats, seed 0) ===
+Increase in test MAE when the feature is shuffled [pp], top 10:
+  log10_reviews: 0.217 ± 0.037
+  tag_Puzzle: 0.159 ± 0.035
+  tag_Anime: 0.147 ± 0.019
+  tag_2D: 0.135 ± 0.025
+  release_year: 0.127 ± 0.016
+  tag_Strategy: 0.105 ± 0.031
+  price_usd: 0.094 ± 0.027
+  tag_RPG: 0.092 ± 0.035
+  tag_Great Soundtrack: 0.087 ± 0.019
+  tag_Indie: 0.082 ± 0.040
+
+=== Ablation (chosen model, same hyperparameters, CV MAE on training rows) ===
+  removed None (all features kept): CV MAE 10.47 ± 0.10 pp
+  removed All tag features: CV MAE 11.26 ± 0.05 pp
+  removed Popularity (log10_reviews): CV MAE 10.63 ± 0.13 pp
+  removed Price (price_usd): CV MAE 10.50 ± 0.08 pp
+  removed Release year: CV MAE 10.59 ± 0.08 pp
+  removed Platforms (win, mac, linux, steam_deck): CV MAE 10.46 ± 0.10 pp
+
+Python 3.14.7, NumPy 2.5.3, pandas 3.1.1, scikit-learn 1.9.1, Matplotlib 3.11.2
+Run time: 25 s

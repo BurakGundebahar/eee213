@@ -1,13 +1,15 @@
-"""EEE213 Week 11 lab: numerical problem 7, non-linear resistor network.
+"""EEE213 term project, numerical page: problem 7, non-linear resistor network.
 
 Run from the repository folder:
-    python lab/w11.py
+    python code/numerical.py
 
 Two node voltages V1, V2; DC source Vs through R1 to node 1, R2 between the nodes,
 a cubic non-linear resistor I = K*V^3 from each node to ground.
 Solved with multivariable Newton-Raphson; checked by bisection on one reduced
 equation, by a finite-difference Jacobian and by a power balance.
 All quantities in SI units: V, A, ohm, A/V^3.
+Prints every number shown on the numerical page and saves it to
+results/numerical_output.txt; saves the figure to figures/newton_convergence.png.
 """
 from pathlib import Path
 import sys
@@ -17,7 +19,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-FIG = Path(__file__).resolve().parent / "w11_convergence.png"
+ROOT = Path(__file__).resolve().parent.parent
+FIG = ROOT / "figures" / "newton_convergence.png"
+OUT = ROOT / "results" / "numerical_output.txt"
 
 # Parameters (all stated assumptions, see numerical page section 1.2)
 VS = 10.0        # source voltage [V]
@@ -27,7 +31,8 @@ K1 = 0.5e-3      # cubic coefficient, node 1 [A/V^3]
 K2 = 0.2e-3      # cubic coefficient, node 2 [A/V^3]
 
 V_START = np.array([1.0, 1.0])   # starting value [V]
-TOL_DV = 1e-9                    # stop when max |dV| < TOL_DV [V]
+TOL_DV = 1e-9                    # stop when max |dV| < TOL_DV [V] ...
+TOL_F = 1e-12                    # ... and max |f| < TOL_F [A]
 MAX_ITER = 50                    # give up after this many iterations
 FD_STEP = 1e-6                   # finite-difference step for the Jacobian check [V]
 
@@ -61,7 +66,7 @@ def jacobian_fd(v, h=FD_STEP):
     return j
 
 
-def newton(v0, tol=TOL_DV, max_iter=MAX_ITER):
+def newton(v0, tol=TOL_DV, tol_f=TOL_F, max_iter=MAX_ITER):
     """Multivariable Newton-Raphson. Returns (v, history, converged).
 
     history rows: (iteration, V1, V2, largest |f| [A], max |dV| [V]).
@@ -73,7 +78,7 @@ def newton(v0, tol=TOL_DV, max_iter=MAX_ITER):
         v = v + dv
         step = float(np.max(np.abs(dv)))
         history.append((it, v[0], v[1], float(np.max(np.abs(f(v)))), step))
-        if step < tol:
+        if step < tol and history[-1][3] < tol_f:
             return v, history, True
     return v, history, False
 
@@ -101,7 +106,26 @@ def bisection(g, a, b, tol=1e-12, max_iter=200):
     return 0.5 * (a + b), max_iter
 
 
+class Tee:
+    """Write to the console and to a file at the same time."""
+
+    def __init__(self, path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.file = open(path, "w", encoding="utf-8")
+        self.console = sys.stdout
+
+    def write(self, s):
+        self.console.write(s)
+        self.file.write(s)
+
+    def flush(self):
+        self.console.flush()
+        self.file.flush()
+
+
 def main():
+    sys.stdout = Tee(OUT)
+    FIG.parent.mkdir(parents=True, exist_ok=True)
     # ---------------- Jacobian check ----------------
     print("=== Jacobian check: hand-derived vs finite difference ===")
     j_hand = jacobian(V_START)
@@ -113,8 +137,8 @@ def main():
 
     # ---------------- Newton iteration ----------------
     print("\n=== Newton-Raphson iteration table ===")
-    print(f"Start V1 = V2 = {V_START[0]:.1f} V, stop when max|dV| < {TOL_DV:.0e} V, "
-          f"max {MAX_ITER} iterations")
+    print(f"Start V1 = V2 = {V_START[0]:.1f} V, stop when max|dV| < {TOL_DV:.0e} V "
+          f"and max|f| < {TOL_F:.0e} A, max {MAX_ITER} iterations")
     v, history, converged = newton(V_START)
     print(f"{'it':>3} {'V1 [V]':>16} {'V2 [V]':>16} {'max|f| [A]':>12} {'max|dV| [V]':>12}")
     for it, v1, v2, res, step in history:
@@ -152,6 +176,17 @@ def main():
     print(f"Total dissipated: {p_diss * 1e3:.6f} mW")
     print(f"Difference: {abs(p_source - p_diss):.2e} W")
 
+    # ---------------- Interpretation ----------------
+    print("\n=== Interpretation ===")
+    i_n1 = K1 * v[0]**3
+    i_r2 = (v[0] - v[1]) / R2
+    print(f"Current into NL1 (node 1 to ground): {i_n1 * 1e3:.2f} mA "
+          f"of the {i_s * 1e3:.2f} mA source current ({i_n1 / i_s * 100:.1f} %)")
+    print(f"Current through R2 to node 2: {i_r2 * 1e3:.2f} mA")
+    print(f"V1 is {v[0] / VS * 100:.1f} % of the source voltage")
+    print(f"R1 dissipates {p_r1 / p_source * 100:.1f} % of the source power; "
+          f"NL1 {p_n1 / p_source * 100:.1f} %")
+
     # ---------------- Figure ----------------
     its = [h[0] for h in history]
     res = [h[3] for h in history]
@@ -159,7 +194,7 @@ def main():
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.semilogy(its, res, "o-", label="largest KCL residual max|f| [A]")
     ax.semilogy(its[1:], steps[1:], "s--", label="Newton step max|ΔV| [V]")
-    ax.axhline(TOL_DV, color="grey", lw=0.8, ls=":", label="tolerance 1e-9 V")
+    ax.axhline(TOL_DV, color="grey", lw=0.8, ls=":", label="step tolerance 1e-9 V")
     ax.set_xlabel("Iteration (count)")
     ax.set_ylabel("Residual [A] / step [V] (log scale)")
     ax.set_title("Problem 7: Newton convergence from V1 = V2 = 1 V")
@@ -167,7 +202,8 @@ def main():
     ax.grid(True, which="both", alpha=0.3)
     fig.tight_layout()
     fig.savefig(FIG, dpi=150)
-    print(f"\nFigure saved: {FIG.name}")
+    plt.close(fig)
+    print(f"\nFigure saved: figures/{FIG.name}")
 
     print(f"\nPython {sys.version.split()[0]}, NumPy {np.__version__}, "
           f"Matplotlib {matplotlib.__version__}")
