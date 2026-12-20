@@ -1,15 +1,17 @@
 ---
 title: Try the model
 kicker: "05 · The chosen k-NN model, running in your browser"
-lead: "Describe a Steam game, or start from one of the 3,453 test games, and the model from the model page predicts its share of positive user reviews. It also shows the 20 training games the prediction is averaged from."
+lead: "Describe a Steam game, or start from any of the about 50,000 games in the data, and the model from the model page predicts its share of positive user reviews. It also shows the 20 training games the prediction is averaged from."
 ---
 
 <div id="tryapp" class="tryapp" data-model="{{ '/assets/model.json' | relative_url }}">
 
 <div class="try-start">
-  <label for="t-game"><b>Start from a test game</b> (optional, the model never saw these games)</label>
-  <input id="t-game" list="t-games" placeholder="Type a title, e.g. Half-Life 2…" autocomplete="off">
-  <datalist id="t-games"></datalist>
+  <label for="t-game"><b>Start from a game in the data</b> (optional; search <span id="t-count">50,000</span> games, most reviewed first)</label>
+  <div class="try-search">
+    <input id="t-game" placeholder="Type a title, e.g. Half-Life 2…" autocomplete="off" role="combobox" aria-controls="t-hits" aria-autocomplete="list">
+    <ul id="t-hits" class="try-hits" role="listbox" hidden></ul>
+  </div>
   <button type="button" id="t-reset">Clear</button>
 </div>
 
@@ -54,19 +56,27 @@ are closest (Euclidean distance) to the game above.</p>
 
 </div>
 
-<script src="{{ '/assets/try.js' | relative_url }}?v=1"></script>
+<script src="{{ '/assets/try.js' | relative_url }}?v=2"></script>
 
 ## How this page works
 
 `python code/export_web_model.py` fits the chosen pipeline (median imputer with a missing-price indicator →
 `StandardScaler` → `KNeighborsRegressor`, k = 20) on the same 13,812 training rows as the model page and
-writes the imputer median, the scaler mean and scale and the raw training and test rows to
-`assets/model.json` (0.94 MB). This page rebuilds the 29 features in the same way, scales them and averages
+writes the imputer median, the scaler mean and scale, the raw training rows and a search list of every
+game in `games.csv` except soundtracks (49,964 games) to `assets/model.json` (3.7 MB). This page rebuilds the 29 features in the same way, scales them and averages
 the 20 nearest rows. The script checks the method against scikit-learn: on all 3,453 test rows the
 predictions agree exactly, and the test MAE is 10.40 pp in both.
 
+**Which games the search finds.** Every game is marked: *training game* (one of the 13,812 rows the model
+learned from; it is left out of its own neighbours, so its prediction is a fair leave-one-out estimate),
+*test game* (one of the 3,453 held-out games), or *left out* of the model: 31,650 games with fewer than
+100 reviews, and 1,049 games whose tag list is empty in the data. Many of the most popular games are in
+that last group (for example Terraria, Stardew Valley, Hollow Knight, Elden Ring); for them, tick the tags
+the game has on Steam yourself. Games released after October 2023 are not in the data at all; describe them
+with the form.
+
 Rules carried over from training: a price of 0 $ without the *Free to Play* tag counts as missing and is
-replaced by the training median; review counts below 100 are outside the training data; tags other than
+replaced by the training median; review counts below 100 and years after 2023 are outside the training data (the page warns); tags other than
 the 20 listed only enter through *Store tags in total*.
 
 The same prediction from the command line, with the neighbours printed:
