@@ -8,6 +8,7 @@ lead: "One numerical problem solved with Newton–Raphson, one machine-learning 
 - **02** [Data and model](model.md) — Steam games: dummy, linear regression, decision tree, k-NN
 - **03** [Presentation](presentation.md) — Week 10 slides, five-minute walkthrough
 - **04** [Code](code.md) — run commands, sources, AI-use statement
+- **05** [Try the model](try.md) — the k-NN model in your browser: describe a game, get a prediction
 {: .cards}
 
 ## Abstract 1 · Numerical problem

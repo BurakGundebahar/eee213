@@ -7,7 +7,7 @@
 <meta name="description" content="{{ site.description }}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v=5">
+<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v=6">
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] } };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
@@ -15,7 +15,7 @@
 <header class="titleblock">
   <a class="tb-id" href="{{ '/' | relative_url }}"><span class="dot"></span>BG-213 / Project datasheet</a>
   <nav class="tb-nav" aria-label="Main">
-    {% assign pages_nav = "index|00|Index,numerical|01|Numerical,model|02|Model,presentation|03|Presentation,code|04|Code" | split: "," %}
+    {% assign pages_nav = "index|00|Index,numerical|01|Numerical,model|02|Model,presentation|03|Presentation,code|04|Code,try|05|Try it" | split: "," %}
     {% for item in pages_nav %}{% assign p = item | split: "|" %}{% if p[0] == "index" %}{% assign href = "/" %}{% else %}{% assign href = "/" | append: p[0] | append: ".html" %}{% endif %}
     <a href="{{ href | relative_url }}"{% if page.url == href %} aria-current="page"{% endif %}><b>{{ p[1] }}</b>{{ p[2] }}</a>{% endfor %}
   </nav>

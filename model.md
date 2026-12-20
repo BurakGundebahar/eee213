@@ -84,6 +84,8 @@ than one fold sd (0.10 pp).
   **Evidence:** test MAE 10.40 pp for k-NN against 11.71 pp for the dummy, 11.1 % lower.
   **Limitation:** the gain is small; a typical prediction is still about 10 pp away from the true ratio.
 
+The chosen model can be tried on any game, in the browser, on the [Try the model](try.md) page.
+
 ## 5. Diagnostics
 
 ### Learning curve

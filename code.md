@@ -15,6 +15,7 @@ python -m pip install -r requirements.txt
 python code/numerical.py
 python code/model.py
 python code/picks.py
+python code/predict.py --game "Half-Life 2"
 ```
 
 | Script | Prints (also saved to) | Run time |
@@ -22,6 +23,8 @@ python code/picks.py
 | `code/numerical.py` | Numerical page: Jacobian check, Newton table, bisection, power balance, interpretation ([results/numerical_output.txt](https://github.com/BurakGundebahar/eee213/blob/main/results/numerical_output.txt)); saves `figures/newton_convergence.png` | < 5 s |
 | `code/model.py` | Model page: data card, EDA decisions, results table, learning curve, residuals, permutation importance, ablation ([results/model_output.txt](https://github.com/BurakGundebahar/eee213/blob/main/results/model_output.txt)); saves the four figures of the model page | about 30 s |
 | `code/picks.py` | Burak's Picks ([results/picks_output.txt](https://github.com/BurakGundebahar/eee213/blob/main/results/picks_output.txt)) from `data/picks_cooccurrence.csv` | < 5 s |
+| `code/predict.py` | Prediction of the chosen k-NN model (k = 20) for one game, from the data (`--game`) or described by its features, with its 20 nearest training games; writes no files ([Try the model](try.md) shows the same in the browser) | < 5 s |
+| `code/export_web_model.py` | Writes `assets/model.json` for the [Try the model](try.md) page and checks the page's method against scikit-learn on all test rows | about 5 s |
 | `code/prepare_picks.py` | Optional: rebuilds `data/picks_cooccurrence.csv` from the 2.0 GB `recommendations.csv`, which is not in the repository (download: [data/README.md](https://github.com/BurakGundebahar/eee213/blob/main/data/README.md)) | about 20 s |
 
 `code/data.py` holds the shared loading, row filters, split and features, so `model.py` and
@@ -31,13 +34,13 @@ python code/picks.py
 
 | Path | Contents |
 |---|---|
-| `index.md`, `numerical.md`, `model.md`, `presentation.md`, `code.md` | The five pages of this site |
+| `index.md`, `numerical.md`, `model.md`, `presentation.md`, `code.md`, `try.md` | The six pages of this site |
 | `code/` | The scripts above |
 | `data/` | `games.csv`, `games_metadata.json`, `picks_cooccurrence.csv` and [data/README.md](https://github.com/BurakGundebahar/eee213/blob/main/data/README.md) (source and licence) |
 | `figures/` | Every figure on the site, saved by the scripts (the circuit drawing `circuit.svg` is drawn by hand) |
 | `results/` | The complete console output of each script |
 | `lab/` | Week 9 lab script and data (earlier course work, not part of the project) |
-| `_layouts/`, `assets/`, `_config.yml` | Site layout and style for GitHub Pages |
+| `_layouts/`, `assets/`, `_config.yml` | Site layout and style for GitHub Pages; `assets/try.js` and `assets/model.json` run the Try the model page |
 
 ## Software and random seeds
 
@@ -74,8 +77,8 @@ FRESH_CLONE_TODO
 
 | Field | Entry |
 |---|---|
-| Tool and date | Claude (Anthropic), an AI assistant in the Claude desktop app; 17 Dec 2026 for the term project (earlier also for the Week 9 lab script and the first site design). |
-| Purpose | Explained the assignment and the course handouts; checked my first data idea (SteamDB, rejected: scraping not allowed, no open licence) and suggested the CC0 Kaggle dataset; wrote `code/data.py`, `code/model.py`, `code/picks.py` and `code/prepare_picks.py`; adapted my Week 11 script into `code/numerical.py` (second stopping criterion on the residual, output file, interpretation lines); drafted the five pages and the site layout. |
+| Tool and date | Claude (Anthropic), an AI assistant in the Claude desktop app; 17 Dec 2026 for the term project, 20 Dec 2026 for the Try the model page (earlier also for the Week 9 lab script and the first site design). |
+| Purpose | Explained the assignment and the course handouts; checked my first data idea (SteamDB, rejected: scraping not allowed, no open licence) and suggested the CC0 Kaggle dataset; wrote `code/data.py`, `code/model.py`, `code/picks.py` and `code/prepare_picks.py`; adapted my Week 11 script into `code/numerical.py` (second stopping criterion on the residual, output file, interpretation lines); drafted the five pages and the site layout. On 20 Dec 2026, at my request, wrote `code/predict.py`, `code/export_web_model.py`, the Try the model page (`try.md`, `assets/try.js`) so I can try the chosen model on games of my own. |
 | What was used | The scripts and the page drafts above, after my review. My own choices: the topic (Steam games and a Letterboxd-style suggestion), my five favourite games, and the numerical problem from Week 11. |
 | How it was checked | I ran every script and compared each number on the pages with `results/*.txt`; the fresh-clone test above reproduced all outputs; the hand-derived Jacobian agrees with the finite-difference check (1.50e-09 A/V) and Newton agrees with bisection (3.10e-13 V); I opened every reference in the source list. |
 | What was not used | A first version of Burak's Picks that matched games by their tags: four of my five favourites have an empty tag list in the data, so the suggestions were meaningless. |
