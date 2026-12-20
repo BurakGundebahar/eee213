@@ -59,7 +59,7 @@
     const f2p = (tagBits >> M.tags.indexOf("Free to Play")) & 1;
     let p = isNaN(price) ? null : Math.max(price, 0);
     if (p === 0 && !f2p) { p = null; notes.push("Price 0 $ without the Free to Play tag counts as missing (as in training); the training median " + M.price_median.toFixed(2) + " $ is used."); }
-    if (isNaN(price)) notes.push("No price given: the training median is used.");
+    if (isNaN(price)) notes.push("No price given: the training median (" + M.price_median.toFixed(2) + " $) is used.");
     if (isNaN(year)) return { error: "Enter a release year." };
     if (isNaN(reviews) || reviews < 1) return { error: "Enter the number of user reviews (at least 1)." };
     if (reviews < 100) notes.push("Fewer than 100 reviews: the model was trained only on games with 100 or more, so this is extrapolation.");
@@ -80,6 +80,18 @@
       nn.innerHTML = ""; return;
     }
     const same = current && sameRow(current.row, r.row);
+    if (current && current.noTags && same) {
+      $("t-pred").textContent = "–";
+      $("t-band").style.width = "0"; $("t-mark").style.left = "-10%";
+      $("t-true").hidden = false; $("t-truemark").hidden = false;
+      $("t-truemark").style.left = current.y + "%";
+      $("t-true").innerHTML = "<b>" + esc(current.title) + "</b>: true share " + current.y + " %. " +
+        "Its price and store tags are <b>missing in the dataset</b>, so it was left out of the model. " +
+        "Tick the tags it has on Steam (and enter its price) to get a prediction.";
+      $("t-notes").textContent = "";
+      nn.innerHTML = '<tr><td colspan="4">Tick at least one tag to see the nearest training games.</td></tr>';
+      return;
+    }
     const skip = same && current.status === 0 ? current.trainIdx : -1;
     const res = knn(scaled(featureRow(...r.row)), skip);
     $("t-pred").textContent = res.pred.toFixed(1) + " %";
@@ -92,7 +104,6 @@
       const err = current.y - res.pred;
       let extra = "";
       if (current.status === 0) extra = " It is a training game, so it is left out of its own neighbours.";
-      if (current.status === 2) extra = " Its tag list is empty in the data: tick the tags it has on Steam and set the total for a fair prediction.";
       $("t-true").hidden = false; $("t-truemark").hidden = false;
       $("t-truemark").style.left = current.y + "%";
       $("t-true").innerHTML = "<b>" + esc(current.title) + "</b> (" + STATUS[current.status] + "): true share " +
@@ -100,7 +111,8 @@
     } else if (current) {
       $("t-true").hidden = false; $("t-truemark").hidden = false;
       $("t-truemark").style.left = current.y + "%";
-      $("t-true").innerHTML = "<b>" + esc(current.title) + "</b>, edited: the real game has " + current.y + " % positive reviews.";
+      $("t-true").innerHTML = "<b>" + esc(current.title) + "</b>" + (current.noTags ? ", with the tags you ticked" : ", edited") +
+        ": the real game has " + current.y + " % positive reviews.";
     } else {
       $("t-true").hidden = true; $("t-truemark").hidden = true;
     }
@@ -152,9 +164,10 @@
     const g = G[i].g;
     $("t-game").value = g[0];
     hits = []; showHits();
-    const nTags = g[2] === 2 ? 16 : Math.min(Math.max(g[7], 1), 20);
-    fill([g[4], g[5], g[6], nTags, g[8], g[9]]);
-    current = { row: readForm().row, y: g[1], title: g[0], status: g[2], trainIdx: g[3] };
+    const noTags = g[2] === 2;
+    fill([g[4], g[5], g[6], noTags ? 16 : Math.min(Math.max(g[7], 1), 20), g[8], g[9]]);
+    if (noTags) $("t-price").value = "";   // price and tags are missing in the source for these games
+    current = { row: readForm().row, y: g[1], title: g[0], status: g[2], trainIdx: g[3], noTags };
     render();
   }
 

@@ -56,7 +56,7 @@ are closest (Euclidean distance) to the game above.</p>
 
 </div>
 
-<script src="{{ '/assets/try.js' | relative_url }}?v=2"></script>
+<script src="{{ '/assets/try.js' | relative_url }}?v=3"></script>
 
 ## How this page works
 
