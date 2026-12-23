@@ -93,7 +93,7 @@ less: 100 tags are only 0.038 pp worse.
   **Evidence:** test MAE 9.87 pp for linear regression against 11.63 pp for the dummy, 15.1 % lower.
   **Limitation:** the gain is modest; 61 % of the test games are predicted within 10 pp.
 - **Limitation of the test:** this is the second version of the comparison. The first one (20 tags for
-  every model, tools not removed) chose k-NN with a test MAE of 10.40 pp, and test errors for larger tag
+  every model, tools not removed) chose k-NN, and test errors for larger tag
   counts were looked at before this version was made. The new split shares most games with the old one,
   so the test set is not completely unseen. The choice above rests on the CV column alone.
 

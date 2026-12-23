@@ -1,0 +1,52 @@
+Training rows: 7654, test rows: 1914; test rows that also appear in the training rows: 16
+
+=== First split, found by trying every threshold ===
+MSE before any split: 291.8 MW^2 (every hour predicted as 454.44 MW)
+  best split on AT: <= 18.38 degC, MSE 80.9 MW^2
+  best split on V: <= 46.20 cm Hg, MSE 89.2 MW^2
+  best split on AP: <= 1014.97 mbar, MSE 226.0 MW^2
+  best split on RH: <= 68.35 %, MSE 259.2 MW^2
+
+=== Small tree, max_depth = 2 (drawn on the slides) ===
+AT <= 18.38 degC? (7654 hours)
+  AT <= 11.91 degC? (3290 hours)
+    leaf: 479.3 MW, 1468 hours
+    leaf: 464.6 MW, 1822 hours
+  AT <= 23.06 degC? (4364 hours)
+    leaf: 449.9 MW, 1409 hours
+    leaf: 438.0 MW, 2955 hours
+Test MAE of this small tree: 5.18 MW
+
+=== Depth against error (min_samples_leaf = 1, 5-fold CV) ===
+max_depth  train MAE [MW]  CV MAE [MW]
+        1            7.35         7.38
+        2            5.03         5.08
+        3            4.00         4.08
+        4            3.57         3.68
+        6            3.05         3.25
+        8            2.56         3.08
+       10            1.97         3.01
+       12            1.32         3.03
+       15            0.54         3.12
+       20            0.07         3.13
+       25            0.00         3.16
+       30            0.00         3.15
+       40            0.00         3.15
+
+=== Grid search ===
+Searched max_depth in [1, 2, 3, 4, 6, 8, 10, 12, 15, 20, 25, 30, 40] and min_samples_leaf in [1, 2, 5, 10, 20, 50]
+Best: max_depth = 25, min_samples_leaf = 5; CV MAE 2.97 ± 0.07 MW; 1232 leaves
+
+=== Test set ===
+Baseline (training mean): test MAE 14.72 MW
+Straight line from AT (Week 9): test MAE 4.33 MW
+Decision tree: test MAE 2.92 MW, 80 % lower than the baseline
+Importance (share of the MSE reduction): AT 0.921, V 0.052, AP 0.014, RH 0.013
+
+=== A tree cannot extrapolate ===
+Highest AT in the training rows: 37.11 degC
+  AT = 35 degC (V 70 cm Hg, AP 1010 mbar, RH 60 %): tree 431.8 MW, line 421.0 MW
+  AT = 45 degC (V 70 cm Hg, AP 1010 mbar, RH 60 %): tree 431.8 MW, line 399.3 MW
+  AT = 60 degC (V 70 cm Hg, AP 1010 mbar, RH 60 %): tree 431.8 MW, line 366.6 MW
+
+Python 3.14.6, NumPy 2.5.3, pandas 3.1.1, scikit-learn 1.9.1

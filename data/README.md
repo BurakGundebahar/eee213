@@ -30,4 +30,4 @@ To rebuild: download the archive from the Kaggle page above, extract `recommenda
 - **Source:** P. Tüfekci and H. Kaya, *Combined Cycle Power Plant*, UCI Machine Learning Repository,
   2014. https://doi.org/10.24432/C5002N
 - **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0); converted from XLSX to CSV.
-- Used only by `lab/w09.py`.
+- Used only by `lab/w09.py` and `lab/w10.py`.

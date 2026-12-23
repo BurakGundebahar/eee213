@@ -6,15 +6,20 @@ lead: "My Week 10 method, the decision tree, and the plan of the five-minute fin
 
 ## Week 10 method: decision tree
 
+**[Open the Week 10 slides (PDF, 7 slides)](slides/week10-decision-tree.pdf)**
+
 A regression tree predicts a number by asking a chain of yes/no questions about the features and
 returning the mean target of the training rows in the matching leaf. It learns the questions greedily,
 choosing at each node the split that lowers the mean squared error most; `max_depth` and
 `min_samples_leaf` limit how flexible it is.
 
+The slides explain the method on the power-plant data of the Week 9 lab: the tree has a test MAE of
+2.92 MW, against 4.33 MW for a straight line from temperature and 14.72 MW for always predicting the
+mean. Every number on them is printed by `python lab/w10.py`
+([lab/w10_output.txt](https://github.com/BurakGundebahar/eee213/blob/main/lab/w10_output.txt)).
+
 In the term project the decision tree is one of the three compared models (CV MAE 10.49 ± 0.23 pp,
 test MAE 10.30 pp with 100 tags, max_depth = 20 and min_samples_leaf = 50; see the [model page](model.md)).
-
-<!-- SLIDES_LINK: add the link to the Week 10 slides here -->
 
 ## Final presentation: five-minute walkthrough
 

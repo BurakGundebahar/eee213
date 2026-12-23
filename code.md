@@ -16,6 +16,7 @@ python code/numerical.py
 python code/model.py
 python code/picks.py
 python code/predict.py --check
+python lab/w10.py
 ```
 
 | Script | Prints (also saved to) | Run time |
@@ -25,6 +26,7 @@ python code/predict.py --check
 | `code/picks.py` | Burak's Picks ([results/picks_output.txt](https://github.com/BurakGundebahar/eee213/blob/main/results/picks_output.txt)) from `data/picks_cooccurrence.csv` | < 5 s |
 | `code/predict.py` | `--check`: the test MAE of the chosen model. `--game "The Witcher 2"`, or a game described by its features: the prediction and what drives it. Writes no files | < 5 s |
 | `code/export_web_model.py` | Writes `assets/model.json` for the [Try the model](try.md) page and checks the page's method against scikit-learn on all test rows | < 10 s |
+| `lab/w10.py` | Week 10 slides: the decision tree on the power-plant data ([lab/w10_output.txt](https://github.com/BurakGundebahar/eee213/blob/main/lab/w10_output.txt)) | about 10 s |
 | `code/prepare_picks.py` | Optional: rebuilds `data/picks_cooccurrence.csv` from the 2.0 GB `recommendations.csv`, which is not in the repository (download: [data/README.md](https://github.com/BurakGundebahar/eee213/blob/main/data/README.md)) | about 20 s |
 
 `code/data.py` holds the shared loading, row filters, split and features, so every script sees exactly
@@ -39,7 +41,7 @@ the same rows; `code/style.py` holds the common look of the figures.
 | `data/` | `games.csv`, `games_metadata.json`, `picks_cooccurrence.csv` and [data/README.md](https://github.com/BurakGundebahar/eee213/blob/main/data/README.md) (source and licence) |
 | `figures/` | Every figure on the site, saved by the scripts (the circuit drawing `circuit.svg` is drawn by hand) |
 | `results/` | The complete console output of each script |
-| `lab/` | Week 9 lab script and data (earlier course work, not part of the project) |
+| `slides/`, `lab/` | Week 10 slides and their script `w10.py`; Week 9 lab script `w09.py` (course work on the power-plant data, not used by the project) |
 | `_layouts/`, `assets/`, `_config.yml` | Site layout and style for GitHub Pages; `assets/try.js` and `assets/model.json` run the Try the model page |
 
 ## Software and random seeds
@@ -53,6 +55,7 @@ Tested with Python 3.14, NumPy 2.5.3, pandas 3.1.1, scikit-learn 1.9.1 and Matpl
 | `CV_SEED` | 0 | `code/model.py` | Shuffle of the 5 cross-validation folds |
 | `MODEL_SEED` | 0 | `code/model.py` | Decision tree |
 | `PERM_SEED` | 0 | `code/model.py` | Permutation importance |
+| `CV_SEED`, `TREE_SEED` | 0 | `lab/w10.py` | CV folds and decision tree of the Week 10 slides |
 
 `code/numerical.py` uses no randomness.
 
@@ -87,8 +90,8 @@ optional `prepare_picks.py`.
 
 | Field | Entry |
 |---|---|
-| Tool and date | Claude (Anthropic), an AI assistant in the Claude desktop app; 17 Dec 2026 for the term project, 20 Dec 2026 for the Try the model page, 23 Dec 2026 for a revision of the whole project, 24 Dec 2026 for drafting the answers in the submission form (earlier also for the Week 9 lab script and the first site design). |
-| Purpose | Explained the assignment and the course handouts; checked my first data idea (SteamDB, rejected: scraping not allowed, no open licence) and suggested the CC0 Kaggle dataset; wrote `code/data.py`, `code/model.py`, `code/picks.py` and `code/prepare_picks.py`; adapted my Week 11 script into `code/numerical.py` (second stopping criterion on the residual, output file, interpretation lines); drafted the five pages and the site layout. On 20 Dec 2026, at my request, wrote `code/predict.py`, `code/export_web_model.py` and the Try the model page (`try.md`, `assets/try.js`) so I can try the chosen model on games of my own. On 23 Dec 2026, at my request, revised the whole project: found that tools such as Blender were among the games and removed them; searched the number of tags, which changed the chosen model from k-NN to linear regression; added the source sweep, the other starting values and the tag effects; redrew the figures; rewrote the page texts to match. On 24 Dec 2026 drafted my answers in the submission form from these pages. |
+| Tool and date | Claude (Anthropic), an AI assistant in the Claude desktop app; 17 Dec 2026 for the term project, 20 Dec 2026 for the Try the model page, 23 Dec 2026 for a revision of the whole project, 24 Dec 2026 for the Week 10 slides and the submission form (earlier also for the Week 9 lab script and the first site design). |
+| Purpose | Explained the assignment and the course handouts; checked my first data idea (SteamDB, rejected: scraping not allowed, no open licence) and suggested the CC0 Kaggle dataset; wrote `code/data.py`, `code/model.py`, `code/picks.py` and `code/prepare_picks.py`; adapted my Week 11 script into `code/numerical.py` (second stopping criterion on the residual, output file, interpretation lines); drafted the five pages and the site layout. On 20 Dec 2026, at my request, wrote `code/predict.py`, `code/export_web_model.py` and the Try the model page (`try.md`, `assets/try.js`) so I can try the chosen model on games of my own. On 23 Dec 2026, at my request, revised the whole project: found that tools such as Blender were among the games and removed them; searched the number of tags, which changed the chosen model from k-NN to linear regression; added the source sweep, the other starting values and the tag effects; redrew the figures; rewrote the page texts to match. On 24 Dec 2026, at my request, made the Week 10 slides and `lab/w10.py`, and drafted my answers in the submission form and the script of my presentation video. |
 | What was used | The scripts and the page drafts above, after my review. My own choices: the topic (Steam games and a Letterboxd-style suggestion), my five favourite games, and the numerical problem from Week 11. |
 | How it was checked | Version of 17 Dec: I ran every script and compared each number on the pages with `results/*.txt`. Revision of 23 Dec: Claude ran every script and compared the pages with the outputs, and did the fresh-clone test above. In both versions the hand-derived Jacobian agrees with the finite-difference check (1.50e-09 A/V) and Newton agrees with bisection (3.10e-13 V); I opened every reference in the source list. |
-| What was not used | A first version of Burak's Picks that matched games by their tags: four of my five favourites have an empty tag list in the data, so the suggestions were meaningless. The first model comparison (20 tags for every model; k-NN chosen, test MAE 10.40 pp), replaced on 23 Dec. |
+| What was not used | A first version of Burak's Picks that matched games by their tags: four of my five favourites have an empty tag list in the data, so the suggestions were meaningless. The first model comparison (20 tags for every model; k-NN chosen), replaced on 23 Dec. |
