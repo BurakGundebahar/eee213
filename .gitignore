@@ -1,4 +1,5 @@
-﻿form_answers_draft.md
+form_answers_draft.md
 __pycache__/
 data/raw/
+.venv/
 results/__pycache__/

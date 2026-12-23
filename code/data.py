@@ -1,7 +1,7 @@
 """Shared data loading and feature building for the Steam model.
 
-Used by code/model.py and code/picks.py, so both see exactly the
-same rows, split and features.
+Used by code/model.py, code/picks.py, code/predict.py and
+code/export_web_model.py, so all see exactly the same rows, split and features.
 
 Data: data/games.csv and data/games_metadata.json from
 "Game Recommendations on Steam" (A. Kozyriev, Kaggle, CC0 1.0).
@@ -20,7 +20,10 @@ TARGET = "positive_ratio"      # share of positive user reviews [%]
 MIN_REVIEWS = 100              # keep games with at least this many reviews (count)
 TEST_SIZE = 0.2                # share of kept rows held out for the test set
 SPLIT_SEED = 42                # random seed of the train/test split
-N_TAGS = 20                    # number of most frequent tags used as features (count)
+N_TAGS = 200                   # most frequent tags used by the chosen model (count);
+                               # picked by 5-fold CV in code/model.py, which checks it
+NOT_GAME_TAGS = {"Utilities", "Software", "Hardware"}  # tags of tools and devices, not games
+NOT_GAME_TOP = 8               # ... only when among this many leading tags of a product (count)
 
 NUMERIC = ["price_usd", "release_year", "log10_reviews", "n_tags"]
 BOOLEAN = ["win", "mac", "linux", "steam_deck"]
@@ -43,9 +46,19 @@ def no_tags(df):
     return df["tags"].str.len() == 0
 
 
+def is_tool(df):
+    """Tools and devices sold on Steam (Blender, OBS Studio, Steam Controller), not games.
+
+    Store tags are listed by votes, strongest first. Only the leading tags count, because
+    games about software (Software Inc.) or with a stray vote carry these tags further down.
+    """
+    return df["tags"].apply(lambda t: bool(NOT_GAME_TAGS & set(t[:NOT_GAME_TOP])))
+
+
 def keep_rows(df):
     """Apply the row filters stated on the model page."""
-    keep = (df["user_reviews"] >= MIN_REVIEWS) & ~is_soundtrack(df) & ~no_tags(df)
+    keep = ((df["user_reviews"] >= MIN_REVIEWS) & ~is_soundtrack(df) & ~no_tags(df)
+            & ~is_tool(df))
     return df[keep].reset_index(drop=True)
 
 
@@ -60,10 +73,11 @@ def split(df):
     return train_test_split(df, test_size=TEST_SIZE, random_state=SPLIT_SEED)
 
 
-def top_tags(train):
-    """The N_TAGS most frequent tags among the training rows only."""
-    counts = train["tags"].explode().value_counts()
-    return list(counts.index[:N_TAGS])
+def top_tags(train, n=N_TAGS):
+    """The n most frequent tags among the training rows only (ties: alphabetical)."""
+    counts = train["tags"].explode().value_counts().rename_axis("tag").reset_index(name="n")
+    counts = counts.sort_values(["n", "tag"], ascending=[False, True])
+    return counts["tag"].head(n).tolist()
 
 
 def features(df, tags):
@@ -82,11 +96,11 @@ def features(df, tags):
     return pd.DataFrame(cols, index=df.index)
 
 
-def load_split():
+def load_split(n_tags=N_TAGS):
     """Kept rows, split, with features. Returns (X_train, X_test, y_train, y_test, train, test, tags)."""
     df = keep_rows(load_raw())
     train, test = split(df)
-    tags = top_tags(train)
+    tags = top_tags(train, n_tags)
     return (features(train, tags), features(test, tags),
             train[TARGET].astype(float), test[TARGET].astype(float),
             train, test, tags)

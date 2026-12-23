@@ -14,7 +14,7 @@
 - **games_metadata.json:** one JSON object per line: `app_id`, `description`, `tags` (list of store tags).
 - **Target:** `positive_ratio`, the share of positive user reviews [%].
 - **Features used:** `price_original` [$], release year, log10 of `user_reviews`, number of tags,
-  `win`, `mac`, `linux`, `steam_deck`, and 0/1 flags for the 20 most frequent tags. Filters and
+  `win`, `mac`, `linux`, `steam_deck`, and 0/1 flags for the 200 most frequent tags. Filters and
   decisions: see the model page and `code/data.py`.
 
 ## picks_cooccurrence.csv (derived, for Burak's Picks)

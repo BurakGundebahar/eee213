@@ -28,6 +28,13 @@ Bisection on V2 in [0, 10] V, 44 halvings
 V1 = 2.417238 V, V2 = 1.375732 V
 Difference from Newton: dV1 = 3.10e-13 V, dV2 = 9.46e-14 V
 
+=== Other starting values ===
+Start V1 =    0 V, V2 =    0 V: 11 iterations, V1 = 2.417238 V, V2 = 1.375732 V, largest difference 0.0e+00 V
+Start V1 =   10 V, V2 =   10 V: 10 iterations, V1 = 2.417238 V, V2 = 1.375732 V, largest difference 0.0e+00 V
+Start V1 =   10 V, V2 =    0 V: 10 iterations, V1 = 2.417238 V, V2 = 1.375732 V, largest difference 0.0e+00 V
+Start V1 =  -10 V, V2 =   10 V: 13 iterations, V1 = 2.417238 V, V2 = 1.375732 V, largest difference 0.0e+00 V
+Start V1 =  100 V, V2 =  100 V: 15 iterations, V1 = 2.417238 V, V2 = 1.375732 V, largest difference 0.0e+00 V
+
 === Power balance ===
 Source current: 7.582762 mA
 Source power: 75.827620 mW
@@ -41,6 +48,13 @@ Current through R2 to node 2: 0.52 mA
 V1 is 24.2 % of the source voltage
 R1 dissipates 75.8 % of the source power; NL1 22.5 %
 
-Figure saved: figures/newton_convergence.png
+=== Source sweep: how well is V1 limited? ===
+Vs =  5 V: V1 = 1.795 V (35.9 % of Vs), V2 = 1.164 V
+Vs = 10 V: V1 = 2.417 V (24.2 % of Vs), V2 = 1.376 V
+Vs = 20 V: V1 = 3.177 V (15.9 % of Vs), V2 = 1.585 V
+Vs = 50 V: V1 = 4.456 V (8.9 % of Vs), V2 = 1.864 V
+Slope dV1/dVs at Vs = 10 V: 0.0989 V/V, i.e. 1 V more at the source raises V1 by 99 mV
 
-Python 3.14.7, NumPy 2.5.3, Matplotlib 3.11.2
+Figures saved: figures/newton_convergence.png, figures/source_sweep.png
+
+Python 3.14.6, NumPy 2.5.3, Matplotlib 3.11.2

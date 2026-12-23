@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
 <meta name="description" content="{{ site.description }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%230b0b0b%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%278%27 fill=%27%23ffe14d%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v=7">
+<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v=8">
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] } };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="titleblock">
   <a class="tb-id" href="{{ '/' | relative_url }}"><span class="dot"></span>BG-213 / Project datasheet</a>
   <nav class="tb-nav" aria-label="Main">
@@ -21,11 +23,14 @@
   </nav>
   <div class="tb-rev">EEE213 · 2026–27 Fall</div>
 </header>
-<main class="doc">
+<script>(function () { var n = document.querySelector(".tb-nav"), a = n && n.querySelector("[aria-current]"); if (a) n.scrollLeft = a.offsetLeft - n.offsetLeft - 24; })();</script>
+<main class="doc" id="main">
 {% if page.kicker %}<div class="kicker">{{ page.kicker }}</div>{% endif %}
 {% if page.title %}<h1>{{ page.title }}</h1>{% endif %}
 {% if page.lead %}<p class="lead">{{ page.lead }}</p>{% endif %}
 {{ content }}
+{% for item in pages_nav %}{% assign p = item | split: "|" %}{% assign href = "/" | append: p[0] | append: ".html" %}{% if page.url == href or page.url == "/" and p[0] == "index" %}{% unless forloop.last %}{% assign n = pages_nav[forloop.index] | split: "|" %}
+<a class="next" href="{{ '/' | append: n[0] | append: '.html' | relative_url }}"><span>Next</span>{{ n[1] }} {{ n[2] }}</a>{% endunless %}{% endif %}{% endfor %}
 </main>
 <footer class="foot">
   <div class="big">Burak Gündebahar</div>
